@@ -8,6 +8,7 @@ import type { Go } from './ui';
 import { isNoiseSpot } from './rank';
 import { countByGroup } from './view';
 import { mineOfStation, mineSearchUrl } from './mine';
+import { stationExtras } from './extras';
 import type { PoiGroup } from './view';
 
 export const GROUP_LABEL: Record<PoiGroup, string> = { spot: '景點', temple: '宮廟', food: '吃東西', market: '市場' };
@@ -61,6 +62,8 @@ export function renderStation(el: HTMLElement, data: CoreData, stationId: string
       m.avoid ? h('div', 'mine-avoid', `避雷：${m.avoid}`) : null,
       link('看地圖', mineSearchUrl(m), 'poi-btn'))));
 
+  const extras = stationExtras(data, stationId);
+
   const train = h('button', 'btn-primary', '查直達車次與票價');
   train.type = 'button';
   train.addEventListener('click', () => go({ kind: 'train', stationId }));
@@ -69,7 +72,9 @@ export function renderStation(el: HTMLElement, data: CoreData, stationId: string
     stationHeader(data, stationId, go),
     h('main', 'body', undefined,
       h('p', 'st-scope', `${st?.name ?? ''}車站附近 2 公里內（走路約 30 分鐘）`),
+      extras[0],
       mineSec,
+      ...extras.slice(1),
       h('div', 'cards', undefined, ...tripsOfStation(stationId).map((t) => tripCard(data, t, go)), ...cards),
       TONGXIAO_STATIONS.includes(stationId) ? link('通霄旅遊地圖', TONGXIAO_MAP, 'btn-primary btn-light') : null,
       nearby,
