@@ -132,7 +132,7 @@ describe('D21 一日遊', () => {
   });
   it('路線資料_回程在別站上車', () => {
     const back = Object.fromEntries(TRIPS.filter((t) => t.backId).map((t) => [t.id, t.backId]));
-    expect(back).toEqual({ '7332A': '7336', '3434A': '3436', '7230A': '7240', '4350A': '4340', '1010A': '1000', '2150A': '2160' });
+    expect(back).toEqual({ '7332A': '7336', '3434A': '3436', '7230A': '7240', '4350A': '4340', '1010A': '1000', '2150A': '2160', '7350A': '7360', '4440A': '4400', '5040A': '5050' });
   });
   it('路線資料_通霄旅遊地圖連結', () => {
     expect(Object.fromEntries(TRIPS.filter((t) => t.mapUrl).map((t) => [t.id, t.mapUrl]))).toEqual({
