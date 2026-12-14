@@ -135,38 +135,65 @@ export function stationExtras(data: CoreData, stationId: string): (HTMLElement |
   ];
 }
 
-// ---------- 連到家庭旅行網頁、問 AI ----------
+// ---------- 連到家庭旅行網頁、問 AI（網頁內小視窗，Gemini 回答） ----------
 export const FAMILY_TRIPS_URL = 'https://family-trips.bonytexleochen.workers.dev/';
+const ASK_API = 'https://vocab-ai.bonytexleochen.workers.dev/ask';
 
 function claudeUrl(q: string): string {
   return `https://claude.ai/new?q=${encodeURIComponent(q)}`;
 }
 
-/** 問 Gemini：Gemini 網址不能帶問題，先把問題複製到剪貼簿再開 Gemini，貼上就好。 */
-function geminiButton(q: string): HTMLElement {
-  const a = h('a', 'x-ai-btn', '✨ 問 Gemini') as HTMLAnchorElement;
-  a.href = 'https://gemini.google.com/app';
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.addEventListener('click', () => {
-    try { void navigator.clipboard.writeText(q); } catch { /* 不能複製就算了 */ }
+/** 開小視窗：上面是目前畫面資訊，輸入問題按「問」，Gemini 在視窗裡回答。 */
+export function openAskDialog(ctx: string, q: string): void {
+  const input = h('textarea', 'x-dlg-input') as HTMLTextAreaElement;
+  input.value = q;
+  input.rows = 3;
+  const out = h('div', 'x-dlg-out');
+  const send = h('button', 'btn-primary x-dlg-send', '問 Gemini') as HTMLButtonElement;
+  const close = h('button', 'x-dlg-close', '關閉') as HTMLButtonElement;
+  const claude = h('a', 'x-dlg-claude', '改到 Claude 問（會跳出去）') as HTMLAnchorElement;
+  claude.target = '_blank';
+  claude.rel = 'noopener';
+  const syncClaude = () => { claude.href = claudeUrl(`${ctx}\n${input.value}`); };
+  syncClaude();
+  input.addEventListener('input', syncClaude);
+  const box = h('div', 'x-dlg', undefined,
+    h('div', 'x-dlg-head', undefined, h('b', undefined, '問 AI'), close),
+    h('div', 'x-dlg-ctx', ctx),
+    input, send, out, claude);
+  const back = h('div', 'x-dlg-back', undefined, box);
+  const done = () => back.remove();
+  close.addEventListener('click', done);
+  back.addEventListener('click', (e) => { if (e.target === back) done(); });
+  send.addEventListener('click', async () => {
+    const question = input.value.trim();
+    if (!question) return;
+    send.disabled = true;
+    out.textContent = 'Gemini 思考中…（約 5–20 秒）';
+    try {
+      const r = await fetch(ASK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: question, ctx }) });
+      const j = (await r.json()) as { answer?: string; error?: string };
+      out.textContent = j.answer ?? j.error ?? '沒有回答';
+    } catch {
+      out.textContent = '連不上，請稍後再試';
+    } finally {
+      send.disabled = false;
+    }
   });
-  return a;
+  document.body.append(back);
+  input.focus();
 }
 
-/** 一排小按鈕：問 Claude、問 Gemini（問題先幫你寫好）。 */
-export function askAiRow(q: string, hint = true): HTMLElement {
-  const c = h('a', 'x-ai-btn', '💬 問 Claude') as HTMLAnchorElement;
-  c.href = claudeUrl(q);
-  c.target = '_blank';
-  c.rel = 'noopener';
-  return h('div', 'x-ai', undefined,
-    h('div', 'x-ai-row', undefined, c, geminiButton(q)),
-    hint ? h('div', 'x-ai-hint', '問 Gemini 時問題已複製好，開啟後長按貼上') : null);
+/** 「問 AI」按鈕：點了在網頁裡開小視窗。 */
+export function askAiRow(q: string, ctx: string): HTMLElement {
+  const b = h('button', 'x-ai-btn', '✨ 問 AI（不用跳出去）') as HTMLButtonElement;
+  b.type = 'button';
+  b.addEventListener('click', () => openAskDialog(ctx, q));
+  return h('div', 'x-ai', undefined, h('div', 'x-ai-row', undefined, b));
 }
 
-export function stationAskQuestion(stationName: string): string {
-  return `我等一下要去台鐵${stationName}站，車站附近走路能到的地方有什麼推薦（吃的、玩的、適合帶小學生的）？請用繁體中文簡短回答。`;
+export function stationAskQuestion(): string {
+  return '車站附近走路能到的地方，有什麼推薦（吃的、玩的、適合帶小學生的）？';
 }
 
 /** 首頁下方：我的旅行＋問 AI */
@@ -176,5 +203,5 @@ export function homeLinks(): HTMLElement {
   trips.target = '_blank';
   trips.rel = 'noopener';
   return h('div', 'x-home-links', undefined, trips,
-    askAiRow('我想搭台鐵出去玩一天，從板橋出發，有什麼推薦的車站和玩法？請用繁體中文簡短回答。', false));
+    askAiRow('想搭台鐵出去玩一天，有什麼推薦的車站和玩法？', '坐火車逛逛首頁（從板橋出發）'));
 }

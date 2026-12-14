@@ -72,7 +72,7 @@ export function renderStation(el: HTMLElement, data: CoreData, stationId: string
     stationHeader(data, stationId, go),
     h('main', 'body', undefined,
       h('p', 'st-scope', `${st?.name ?? ''}車站附近 2 公里內（走路約 30 分鐘）`),
-      askAiRow(stationAskQuestion(st?.name ?? '')),
+      askAiRow(stationAskQuestion(), `台鐵${st?.name ?? ''}站（${st?.county ?? ''}），從板橋出發`),
       extras[0],
       mineSec,
       ...extras.slice(1),
