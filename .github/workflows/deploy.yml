@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   build:
-    # 只在公開 repo 部署；私人備份 train 沒開 Pages，跑了一定 404（deploy 靠 needs 一起略過）
-    if: github.repository == 'tongxiaooppo-boop/train-station-map'
+    # 私人備份 train 沒開 Pages，跑了一定 404，所以略過（deploy 靠 needs 一起略過）；公開 repo 與別人 fork 的都會部署
+    if: github.repository != 'tongxiaooppo-boop/train'
     runs-on: ubuntu-latest
     env:
       HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
@@ -68,7 +68,7 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      # Cloudflare Pages（https://twtrain.pages.dev，根目錄；台灣較快）。沒設 Secrets 就略過，不影響 GitHub Pages。
+      # Cloudflare Pages（https://twtrain.pages.dev，根目錄；台灣較快）。沒設 Secrets 就略過，不影響 GitHub Pages。專案名稱可用 Variables 的 CF_PROJECT 改。
       - name: 部署到 Cloudflare Pages
         if: env.HAS_CF == 'true'
         continue-on-error: true # Cloudflare 失敗不擋 GitHub Pages
@@ -78,7 +78,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           npx vite build --outDir dist-cf
-          npx -y wrangler@4.150.0 pages deploy dist-cf --project-name=twtrain --branch=main --commit-dirty=true
+          npx -y wrangler@4.150.0 pages deploy dist-cf --project-name=${{ vars.CF_PROJECT || 'twtrain' }} --branch=main --commit-dirty=true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
