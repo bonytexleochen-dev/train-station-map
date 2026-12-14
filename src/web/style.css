@@ -308,3 +308,19 @@ html.big #page { max-width: calc(var(--app-w) / 1.15); } /* zoom 1.15 後實際�
 html.desk, html.desk body { height: 100%; margin: 0; background: #e6ddd0; overflow: hidden; }
 .desk-wrap { height: 100%; display: flex; align-items: center; justify-content: center; }
 .desk-phone { width: 390px; height: min(844px, calc(100vh - 40px)); border: 10px solid #2b2520; border-radius: 36px; background: var(--bg); box-shadow: 0 12px 48px rgba(43, 37, 32, 0.28); box-sizing: content-box; }
+
+/* 陳家版：我的口袋名單 */
+.mine { background: #fff7e8; border: 2px solid #f2c879; border-radius: 16px; padding: 12px 12px 4px; }
+.mine .sec-title { margin-top: 0; }
+.mine-hint { margin: 0 0 10px; font-size: 14px; color: #7a6a55; }
+.mine-card { background: var(--card, #fff); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.mine-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mine-name { font-size: 18px; font-weight: 800; }
+.mine-tag { flex: none; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eee; color: #444; }
+.mine-tag.r-強推 { background: #2f7d4a; color: #fff; }
+.mine-tag.r-推薦 { background: #dcefe2; color: #1f5a34; }
+.mine-tag.r-想吃 { background: #f2c879; color: #2b2520; }
+.mine-tag.r-普通, .mine-tag.r-評價有差異 { background: #eee; color: #666; }
+.mine-note { font-size: 15px; line-height: 1.5; }
+.mine-avoid { font-size: 14px; color: #a2402f; }
+.mine-card .poi-btn { flex: none; align-self: flex-start; min-height: 40px; font-size: 15px; }

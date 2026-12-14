@@ -7,6 +7,7 @@ import { TONGXIAO_MAP, TONGXIAO_STATIONS, tripsOfStation } from './trips';
 import type { Go } from './ui';
 import { isNoiseSpot } from './rank';
 import { countByGroup } from './view';
+import { mineOfStation, mineSearchUrl } from './mine';
 import type { PoiGroup } from './view';
 
 export const GROUP_LABEL: Record<PoiGroup, string> = { spot: '景點', temple: '宮廟', food: '吃東西', market: '市場' };
@@ -48,6 +49,18 @@ export function renderStation(el: HTMLElement, data: CoreData, stationId: string
     h('div', 'chip-row', undefined,
       ...NEARBY_KEYWORDS.map((k) => link(k, nearbySearchUrl(st?.name ?? stationId, k), 'chip'))));
 
+  const mine = mineOfStation(stationId);
+  const mineSec = mine.length === 0 ? null : h('section', 'sec mine', undefined,
+    h('h2', 'sec-title', `我的口袋名單（${mine.length}）`),
+    h('p', 'mine-hint', '自己吃過、想吃的店；依鄉鎮歸到這一站，不一定走得到'),
+    ...mine.map((m) => h('div', 'mine-card', undefined,
+      h('div', 'mine-top', undefined,
+        h('span', 'mine-name', `${m.star ? '★ ' : ''}${m.name}`),
+        h('span', `mine-tag r-${m.rating}`, m.rating)),
+      m.note ? h('div', 'mine-note', m.note) : null,
+      m.avoid ? h('div', 'mine-avoid', `避雷：${m.avoid}`) : null,
+      link('看地圖', mineSearchUrl(m), 'poi-btn'))));
+
   const train = h('button', 'btn-primary', '查直達車次與票價');
   train.type = 'button';
   train.addEventListener('click', () => go({ kind: 'train', stationId }));
@@ -56,6 +69,7 @@ export function renderStation(el: HTMLElement, data: CoreData, stationId: string
     stationHeader(data, stationId, go),
     h('main', 'body', undefined,
       h('p', 'st-scope', `${st?.name ?? ''}車站附近 2 公里內（走路約 30 分鐘）`),
+      mineSec,
       h('div', 'cards', undefined, ...tripsOfStation(stationId).map((t) => tripCard(data, t, go)), ...cards),
       TONGXIAO_STATIONS.includes(stationId) ? link('通霄旅遊地圖', TONGXIAO_MAP, 'btn-primary btn-light') : null,
       nearby,
