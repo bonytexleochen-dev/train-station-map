@@ -21,14 +21,18 @@ let cachedAt = 0;
 /** C12：模組快取的時效，和瀏覽器 maximumAge 一致；過期就重新定位（搭車移動後按「最近車站」不會沿用舊位置）。 */
 const POSITION_TTL_MS = 60_000;
 
+/** 陳家版：沒設定過「家」時預設板橋（1020），從土城騎車約 15 分鐘。 */
+export const DEFAULT_HOME_ID = '1020';
+
 export function getHome(data: CoreData): string | null {
   let id: string | null = null;
   try {
     id = localStorage.getItem(HOME_KEY);
   } catch {
-    return null;
+    id = null;
   }
-  return id && data.stations.some((s) => s.id === id) ? id : null;
+  if (id && data.stations.some((s) => s.id === id)) return id;
+  return data.stations.some((s) => s.id === DEFAULT_HOME_ID) ? DEFAULT_HOME_ID : null;
 }
 
 export function setHome(id: string): void {
