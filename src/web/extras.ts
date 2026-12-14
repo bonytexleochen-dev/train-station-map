@@ -173,7 +173,7 @@ export function openAskDialog(ctx: string, q: string): void {
     try {
       const r = await fetch(ASK_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: question, ctx }) });
       const j = (await r.json()) as { answer?: string; error?: string };
-      out.textContent = j.answer ?? j.error ?? '沒有回答';
+      out.textContent = (j.answer ?? j.error ?? '沒有回答').split('**').join('');
     } catch {
       out.textContent = '連不上，請稍後再試';
     } finally {
