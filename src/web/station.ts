@@ -8,7 +8,7 @@ import type { Go } from './ui';
 import { isNoiseSpot } from './rank';
 import { countByGroup } from './view';
 import { mineOfStation, mineSearchUrl } from './mine';
-import { stationExtras } from './extras';
+import { askAiRow, stationAskQuestion, stationExtras } from './extras';
 import type { PoiGroup } from './view';
 
 export const GROUP_LABEL: Record<PoiGroup, string> = { spot: '景點', temple: '宮廟', food: '吃東西', market: '市場' };
@@ -72,6 +72,7 @@ export function renderStation(el: HTMLElement, data: CoreData, stationId: string
     stationHeader(data, stationId, go),
     h('main', 'body', undefined,
       h('p', 'st-scope', `${st?.name ?? ''}車站附近 2 公里內（走路約 30 分鐘）`),
+      askAiRow(stationAskQuestion(st?.name ?? '')),
       extras[0],
       mineSec,
       ...extras.slice(1),

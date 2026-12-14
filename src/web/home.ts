@@ -1,4 +1,5 @@
 // 首頁：6 張入口圖卡＋右上「大字」「回家」（D21：回家由圖卡改成小鈕，空出的格子放一日遊）（介面見 ./ui.ts）。圖示：public/illustrations/<id>.png 插圖，載入失敗退回行內 SVG 線條圖（dom.illustIcon）。
+import { homeLinks } from './extras';
 import type { CoreData } from './data';
 import { h, illustIcon } from './dom';
 import { isBig, setBig } from './prefs';
@@ -83,5 +84,5 @@ export function renderHome(el: HTMLElement, _data: CoreData, go: Go): void {
     b.addEventListener('click', () => go(card.view));
     return b;
   });
-  el.replaceChildren(top, h('div', 'home-grid', undefined, ...cards));
+  el.replaceChildren(top, h('div', 'home-grid', undefined, ...cards), homeLinks());
 }

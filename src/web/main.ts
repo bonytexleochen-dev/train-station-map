@@ -92,6 +92,16 @@ async function start(): Promise<void> {
     }
   }
 
+  // 陳家版：?st=站名（家庭旅行網頁的「到站逛逛」）直接開那一站；台／臺都認得
+  const stParam = new URLSearchParams(location.search).get('st');
+  if (stParam) {
+    const norm = (n: string) => n.replace(/台/g, '臺').replace(/(車?站)$/, '').trim();
+    const hit = data.stations.find((s) => norm(s.name) === norm(stParam));
+    const url = new URL(location.href);
+    url.searchParams.delete('st');
+    history.replaceState(null, '', url.pathname + url.search + (hit ? viewToHash({ kind: 'station', stationId: hit.id }) : location.hash));
+  }
+
   window.addEventListener('hashchange', render);
   render();
 }

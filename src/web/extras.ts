@@ -134,3 +134,47 @@ export function stationExtras(data: CoreData, stationId: string): (HTMLElement |
     diySection(data, stationId),
   ];
 }
+
+// ---------- 連到家庭旅行網頁、問 AI ----------
+export const FAMILY_TRIPS_URL = 'https://family-trips.bonytexleochen.workers.dev/';
+
+function claudeUrl(q: string): string {
+  return `https://claude.ai/new?q=${encodeURIComponent(q)}`;
+}
+
+/** 問 Gemini：Gemini 網址不能帶問題，先把問題複製到剪貼簿再開 Gemini，貼上就好。 */
+function geminiButton(q: string): HTMLElement {
+  const a = h('a', 'x-ai-btn', '✨ 問 Gemini') as HTMLAnchorElement;
+  a.href = 'https://gemini.google.com/app';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.addEventListener('click', () => {
+    try { void navigator.clipboard.writeText(q); } catch { /* 不能複製就算了 */ }
+  });
+  return a;
+}
+
+/** 一排小按鈕：問 Claude、問 Gemini（問題先幫你寫好）。 */
+export function askAiRow(q: string, hint = true): HTMLElement {
+  const c = h('a', 'x-ai-btn', '💬 問 Claude') as HTMLAnchorElement;
+  c.href = claudeUrl(q);
+  c.target = '_blank';
+  c.rel = 'noopener';
+  return h('div', 'x-ai', undefined,
+    h('div', 'x-ai-row', undefined, c, geminiButton(q)),
+    hint ? h('div', 'x-ai-hint', '問 Gemini 時問題已複製好，開啟後長按貼上') : null);
+}
+
+export function stationAskQuestion(stationName: string): string {
+  return `我等一下要去台鐵${stationName}站，車站附近走路能到的地方有什麼推薦（吃的、玩的、適合帶小學生的）？請用繁體中文簡短回答。`;
+}
+
+/** 首頁下方：我的旅行＋問 AI */
+export function homeLinks(): HTMLElement {
+  const trips = h('a', 'x-ai-btn x-trips', '🧳 我的旅行') as HTMLAnchorElement;
+  trips.href = FAMILY_TRIPS_URL;
+  trips.target = '_blank';
+  trips.rel = 'noopener';
+  return h('div', 'x-home-links', undefined, trips,
+    askAiRow('我想搭台鐵出去玩一天，從板橋出發，有什麼推薦的車站和玩法？請用繁體中文簡短回答。', false));
+}
